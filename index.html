@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeetMind — AI Meeting Intelligence for Remote Teams</title>
+  <meta name="description" content="Turn every meeting into clear decisions, owners, and action items automatically. Built for calm, high-output remote teams." />
+
+  <!-- Google Fonts: Plus Jakarta Sans (headings) & Inter (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN (for zero-build editing & instant preview) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Apply saved theme immediately to avoid flash on reload
+    if (localStorage.getItem('meetmind-theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            paper: 'var(--color-paper)',
+            surface: 'var(--color-surface)',
+            ink: 'var(--color-ink)',
+            muted: 'var(--color-muted)',
+            line: 'var(--color-line)',
+            accent: {
+              DEFAULT: '#0F766E',
+              dark: '#115E59',
+              soft: 'var(--color-accent-soft)',
+              border: 'var(--color-accent-border)',
+            },
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 10px 30px -12px rgba(15, 23, 42, 0.12)',
+            card: '0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -16px rgba(15, 23, 42, 0.08)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --color-paper: #FAFAF9;
+      --color-surface: #FFFFFF;
+      --color-ink: #0F172A;
+      --color-muted: #57534E;
+      --color-line: #E7E5E4;
+      --color-accent-soft: #F0FDFA;
+      --color-accent-border: #99F6E4;
+    }
+
+    html.dark {
+      --color-paper: #0C0F14;
+      --color-surface: #141922;
+      --color-ink: #F1F5F9;
+      --color-muted: #94A3B8;
+      --color-line: #232B38;
+      --color-accent-soft: rgba(15, 118, 110, 0.18);
+      --color-accent-border: rgba(45, 212, 191, 0.35);
+    }
+
+    body {
+      background-color: var(--color-paper);
+      color: var(--color-ink);
+      transition: background-color 200ms ease, color 200ms ease;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Subtle architectural grid background for hero */
+    .hero-grid {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.18) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 50%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 50%, transparent 100%);
+    }
+
+    /* FAQ smooth transition */
+    .faq-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 260ms ease;
+    }
+    .faq-item[data-open="true"] .faq-content {
+      grid-template-rows: 1fr;
+    }
+    .faq-item[data-open="true"] .faq-icon {
+      transform: rotate(45deg);
+    }
+  </style>
+</head>
+<body class="font-sans text-ink bg-paper selection:bg-accent-soft selection:text-accent-dark">
+
+  <!-- ======================================================
+       1. NAVIGATION BAR
+       ====================================================== -->
+  <header class="sticky top-0 z-50 border-b border-line/80 bg-paper/85 backdrop-blur-md">
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-ink">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-white shadow-sm">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z" />
+          </svg>
+        </span>
+        <span>MeetMind</span>
+      </a>
+
+      <!-- Desktop Links -->
+      <nav class="hidden items-center gap-8 text-sm font-medium text-muted md:flex" aria-label="Primary">
+        <a href="#features" class="transition-colors hover:text-ink">Features</a>
+        <a href="#how-it-works" class="transition-colors hover:text-ink">How it works</a>
+        <a href="#testimonials" class="transition-colors hover:text-ink">Customers</a>
+        <a href="#pricing" class="transition-colors hover:text-ink">Pricing</a>
+        <a href="#faq" class="transition-colors hover:text-ink">FAQ</a>
+      </nav>
+
+      <!-- Desktop CTAs + Theme Toggle -->
+      <div class="hidden items-center gap-3 md:flex">
+        <button id="theme-toggle" type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface text-muted transition-colors hover:text-ink" aria-label="Toggle dark mode">
+          <svg class="h-4 w-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+          </svg>
+          <svg class="hidden h-4 w-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        </button>
+        <a href="#pricing" class="rounded-lg px-3.5 py-2 text-sm font-medium text-muted transition-colors hover:text-ink">
+          Sign in
+        </a>
+        <a href="#pricing" class="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-paper transition-colors hover:bg-accent hover:text-white">
+          Start free
+        </a>
+      </div>
+
+      <!-- Mobile Controls -->
+      <div class="flex items-center gap-2 md:hidden">
+        <button id="theme-toggle-mobile" type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface text-muted" aria-label="Toggle dark mode">
+          <svg class="h-4 w-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+          </svg>
+          <svg class="hidden h-4 w-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        </button>
+        <button id="mobile-menu-btn" type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface text-ink" aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle navigation menu">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu Panel -->
+    <div id="mobile-menu" class="hidden border-t border-line bg-surface px-4 pb-5 pt-3 md:hidden">
+      <nav class="flex flex-col space-y-3 text-sm font-medium text-muted" aria-label="Mobile">
+        <a href="#features" class="py-1 hover:text-ink">Features</a>
+        <a href="#how-it-works" class="py-1 hover:text-ink">How it works</a>
+        <a href="#testimonials" class="py-1 hover:text-ink">Customers</a>
+        <a href="#pricing" class="py-1 hover:text-ink">Pricing</a>
+        <a href="#faq" class="py-1 hover:text-ink">FAQ</a>
+        <div class="mt-2 flex flex-col gap-2 border-t border-line pt-4">
+          <a href="#pricing" class="rounded-lg border border-line py-2.5 text-center font-medium text-ink">Sign in</a>
+          <a href="#pricing" class="rounded-lg bg-ink py-2.5 text-center font-semibold text-paper">Start free</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ======================================================
+         2. HERO SECTION
+         ====================================================== -->
+    <section class="relative overflow-hidden pb-16 pt-16 sm:pb-24 sm:pt-24">
+      <div class="hero-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+
+      <div class="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-3xl text-center">
+          <!-- Pill Badge -->
+          <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-accent-border bg-accent-soft px-3.5 py-1 text-xs font-semibold text-accent-dark">
+            <span class="h-1.5 w-1.5 rounded-full bg-accent"></span>
+            New: Automatic Linear &amp; Notion sync
+          </div>
+
+          <!-- Headline -->
+          <h1 class="font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-6xl">
+            Meetings end with clarity, <span class="text-accent">not messy notes.</span>
+          </h1>
+
+          <!-- Subtitle -->
+          <p class="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
+            MeetMind quietly joins your calls, captures key decisions, assigns clear owners, and pushes structured action items straight into the tools your remote team already uses.
+          </p>
+
+          <!-- Action Buttons -->
+          <div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <a href="#pricing" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-sm font-semibold text-white shadow-soft transition-all hover:bg-accent-dark sm:w-auto">
+              Start free — no card needed
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </a>
+            <a href="#how-it-works" class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-surface px-6 py-3.5 text-sm font-semibold text-ink transition-colors hover:border-ink/30 sm:w-auto">
+              <svg class="h-4 w-4 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <polygon points="10,8 16,12 10,16" fill="currentColor" stroke="none" />
+              </svg>
+              See how it works
+            </a>
+          </div>
+
+          <p class="mt-4 text-xs text-muted">
+            Works with Google Meet, Zoom, and Microsoft Teams · Free for up to 10 meetings/month
+          </p>
+        </div>
+
+        <!-- Hero Visual Frame -->
+        <div class="mx-auto mt-14 max-w-5xl">
+          <div class="rounded-2xl border border-line bg-surface p-2 shadow-soft sm:p-3">
+            <!-- Browser Window Chrome -->
+            <div class="flex items-center justify-between border-b border-line px-3 pb-2.5 pt-1">
+              <div class="flex items-center gap-1.5">
+                <span class="h-2.5 w-2.5 rounded-full bg-stone-300 dark:bg-slate-600"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-stone-300 dark:bg-slate-600"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-stone-300 dark:bg-slate-600"></span>
+              </div>
+              <span class="rounded-md bg-paper px-3 py-0.5 text-[11px] font-medium text-muted">app.meetmind.ai / meetings / q3-product-sync</span>
+              <span class="w-10"></span>
+            </div>
+
+            <div class="relative mt-2 overflow-hidden rounded-xl bg-paper">
+              <img
+                src="images/hero-dashboard.jpg"
+                alt="MeetMind AI meeting summary dashboard showing key decisions and assigned action items"
+                class="w-full h-auto object-cover"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         3. TRUSTED BY LOGO STRIP
+         ====================================================== -->
+    <section class="border-y border-line bg-surface py-10">
+      <div class="mx-auto max-w-6xl px-4 text-center sm:px-6 lg:px-8">
+        <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+          Trusted by 2,400+ calm remote teams worldwide
+        </p>
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 font-display text-lg font-bold tracking-tight text-stone-400">
+          <span>Northwind</span>
+          <span>Kestrel Labs</span>
+          <span>Fieldwork</span>
+          <span>Harborline</span>
+          <span>Verbena</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         4. FEATURES BENTO GRID
+         ====================================================== -->
+    <section id="features" class="py-20 sm:py-28">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Features</p>
+          <h2 class="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            Everything after the call, handled before you close your laptop.
+          </h2>
+          <p class="mt-4 text-base leading-relaxed text-muted">
+            Built for teams that care about deep work and hate digging through hour-long recordings.
+          </p>
+        </div>
+
+        <div class="mt-12 grid grid-cols-1 gap-5 md:grid-cols-12">
+          <!-- Large Feature Card -->
+          <article class="flex flex-col justify-between overflow-hidden rounded-2xl border border-line bg-surface p-6 shadow-card sm:p-8 md:col-span-7">
+            <div>
+              <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <path d="M14 2v6h6M8 13h8M8 17h5" />
+                </svg>
+              </span>
+              <h3 class="mt-5 font-display text-xl font-bold text-ink">Decision-first summaries</h3>
+              <p class="mt-2 max-w-md text-sm leading-relaxed text-muted">
+                Skip bloated transcripts. MeetMind isolates what was decided, what remains open, and who owns the next step — in clean bullet points anyone can read in 30 seconds.
+              </p>
+            </div>
+            <div class="mt-6 overflow-hidden rounded-xl border border-line bg-paper">
+              <img
+                src="images/feature-summary.jpg"
+                alt="Minimalist visual of AI meeting audio transforming into a structured summary checklist"
+                class="w-full h-auto object-contain bg-paper"
+              />
+            </div>
+          </article>
+
+          <!-- Side Feature Card 1 -->
+          <article class="flex flex-col justify-between rounded-2xl border border-line bg-surface p-6 shadow-card sm:p-8 md:col-span-5">
+            <div>
+              <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M21 21l-4.35-4.35" />
+                </svg>
+              </span>
+              <h3 class="mt-5 font-display text-xl font-bold text-ink">Search every conversation</h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted">
+                Ask “When did we pause the EU pricing test?” and get the exact answer with a direct link to the timestamp.
+              </p>
+            </div>
+            <div class="mt-6 rounded-xl border border-line bg-paper p-4 text-xs">
+              <div class="rounded-lg border border-line bg-surface px-3 py-2 text-muted">
+                “Find commitments made to Acme Corp…”
+              </div>
+              <div class="mt-3 rounded-lg bg-accent-soft px-3 py-2.5 font-medium text-accent-dark">
+                2 matches found · Last updated May 14
+              </div>
+            </div>
+          </article>
+
+          <!-- Bottom Card 1 -->
+          <article class="rounded-2xl border border-line bg-surface p-6 shadow-card sm:p-8 md:col-span-4">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+            </span>
+            <h3 class="mt-5 font-display text-lg font-bold text-ink">Private by default</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">
+              Your team’s recordings are encrypted at rest and never used to train external AI models. SOC 2 Type II ready.
+            </p>
+          </article>
+
+          <!-- Bottom Card 2 -->
+          <article class="rounded-2xl border border-line bg-surface p-6 shadow-card sm:p-8 md:col-span-4">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+            </span>
+            <h3 class="mt-5 font-display text-lg font-bold text-ink">Two-way tool sync</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">
+              Send follow-ups directly to Slack, Notion, Linear, HubSpot, and Jira with zero copy-pasting.
+            </p>
+          </article>
+
+          <!-- Bottom Card 3 -->
+          <article class="rounded-2xl border border-line bg-surface p-6 shadow-card sm:p-8 md:col-span-4">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+              </svg>
+            </span>
+            <h3 class="mt-5 font-display text-lg font-bold text-ink">30+ languages</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">
+              Designed for distributed global teams — accurately transcribes accents and generates clean English recaps.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         5. HOW IT WORKS (3 STEPS)
+         ====================================================== -->
+    <section id="how-it-works" class="border-y border-line bg-surface py-20 sm:py-24">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-accent">How it works</p>
+          <h2 class="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            Set up once in under two minutes.
+          </h2>
+        </div>
+
+        <div class="mt-14 grid grid-cols-1 gap-8 md:grid-cols-3">
+          <div class="relative rounded-2xl border border-line bg-paper p-7">
+            <span class="font-display text-sm font-bold text-accent">01</span>
+            <h3 class="mt-3 font-display text-lg font-bold text-ink">Connect your calendar</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">
+              Link Google Calendar or Outlook. Choose which calls MeetMind joins automatically and which stay off-record.
+            </p>
+          </div>
+          <div class="relative rounded-2xl border border-line bg-paper p-7">
+            <span class="font-display text-sm font-bold text-accent">02</span>
+            <h3 class="mt-3 font-display text-lg font-bold text-ink">Focus on the conversation</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">
+              No one needs to type furiously during the call. MeetMind captures context, blockers, and owners silently.
+            </p>
+          </div>
+          <div class="relative rounded-2xl border border-line bg-paper p-7">
+            <span class="font-display text-sm font-bold text-accent">03</span>
+            <h3 class="mt-3 font-display text-lg font-bold text-ink">Review &amp; ship action items</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">
+              Within 90 seconds of hanging up, a clean recap lands in Slack and tasks are drafted in your tracker.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         6. PRODUCT SHOWCASE SPLIT
+         ====================================================== -->
+    <section class="py-20 sm:py-28">
+      <div class="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+        <div class="lg:col-span-5">
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Built for async teams</p>
+          <h2 class="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            Replace half your status meetings with one clear brief.
+          </h2>
+          <p class="mt-4 text-base leading-relaxed text-muted">
+            When teammates in London, New York, and Berlin work across time zones, clear written memory beats another recurring sync.
+          </p>
+          <ul class="mt-6 space-y-3 text-sm text-ink">
+            <li class="flex items-start gap-2.5">
+              <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">✓</span>
+              <span>Saves an average of 4.5 hours per manager every week</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">✓</span>
+              <span>Shareable public or workspace-only links with one click</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">✓</span>
+              <span>Zero bots required when recording directly from desktop</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="lg:col-span-7">
+          <div class="overflow-hidden rounded-2xl border border-line bg-surface p-2 shadow-soft">
+            <img
+              src="images/workspace-showcase.jpg"
+              alt="Clean sunlit minimalist desk with a laptop displaying MeetMind meeting notes"
+              class="w-full h-auto rounded-xl object-cover"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         7. TESTIMONIALS
+         ====================================================== -->
+    <section id="testimonials" class="border-y border-line bg-surface py-20 sm:py-24">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Customers</p>
+          <h2 class="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            Quietly powering teams that ship fast.
+          </h2>
+        </div>
+
+        <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+          <figure class="flex flex-col justify-between rounded-2xl border border-line bg-paper p-6">
+            <blockquote class="text-sm leading-relaxed text-ink">
+              “We cut our Monday catch-up call in half after the first week. Everyone walks in having read the exact decisions from Friday.”
+            </blockquote>
+            <figcaption class="mt-6 flex items-center gap-3">
+              <img src="images/avatar-1.jpg" alt="Hannah Lindstrom" class="h-10 w-10 rounded-full object-cover object-top ring-1 ring-line" />
+              <div>
+                <p class="text-sm font-semibold text-ink">Hannah Lindstrom</p>
+                <p class="text-xs text-muted">Head of Product, Kestrel Labs</p>
+              </div>
+            </figcaption>
+          </figure>
+
+          <figure class="flex flex-col justify-between rounded-2xl border border-line bg-paper p-6">
+            <blockquote class="text-sm leading-relaxed text-ink">
+              “Finally an AI meeting tool that doesn’t feel noisy or over-designed. The Linear ticket sync alone pays for the whole year.”
+            </blockquote>
+            <figcaption class="mt-6 flex items-center gap-3">
+              <img src="images/avatar-2.jpg" alt="Daniel Brooks" class="h-10 w-10 rounded-full object-cover object-top ring-1 ring-line" />
+              <div>
+                <p class="text-sm font-semibold text-ink">Daniel Brooks</p>
+                <p class="text-xs text-muted">Engineering Manager, Northwind</p>
+              </div>
+            </figcaption>
+          </figure>
+
+          <figure class="flex flex-col justify-between rounded-2xl border border-line bg-paper p-6">
+            <blockquote class="text-sm leading-relaxed text-ink">
+              “Client handoffs used to take me 40 minutes per call. Now I glance at MeetMind’s draft, tweak one sentence, and hit send.”
+            </blockquote>
+            <figcaption class="mt-6 flex items-center gap-3">
+              <img src="images/avatar-3.jpg" alt="Amira Benali" class="h-10 w-10 rounded-full object-cover object-top ring-1 ring-line" />
+              <div>
+                <p class="text-sm font-semibold text-ink">Amira Benali</p>
+                <p class="text-xs text-muted">Founder, Fieldwork Studio</p>
+              </div>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         8. PRICING (WITH MONTHLY / YEARLY TOGGLE)
+         ====================================================== -->
+    <section id="pricing" class="py-20 sm:py-28">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Pricing</p>
+          <h2 class="mt-3 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            Simple pricing that grows with your team.
+          </h2>
+
+          <!-- Toggle Switch -->
+          <div class="mt-8 inline-flex items-center gap-1 rounded-full border border-line bg-surface p-1">
+            <button type="button" data-billing="monthly" class="billing-btn rounded-full bg-ink px-4 py-1.5 text-xs font-semibold text-paper transition-colors">
+              Monthly
+            </button>
+            <button type="button" data-billing="yearly" class="billing-btn rounded-full px-4 py-1.5 text-xs font-semibold text-muted transition-colors hover:text-ink">
+              Yearly <span class="ml-1 text-accent">Save 20%</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <!-- Starter -->
+          <div class="flex flex-col justify-between rounded-2xl border border-line bg-surface p-8 shadow-card">
+            <div>
+              <h3 class="font-display text-lg font-bold text-ink">Starter</h3>
+              <p class="mt-1 text-sm text-muted">For individuals trying async recaps.</p>
+              <div class="mt-6 flex items-baseline gap-1">
+                <span class="font-display text-4xl font-extrabold text-ink">$0</span>
+                <span class="text-sm text-muted">/month</span>
+              </div>
+              <ul class="mt-6 space-y-3 text-sm text-muted">
+                <li>✓ Up to 10 meetings / month</li>
+                <li>✓ AI decision &amp; task summaries</li>
+                <li>✓ 30-day searchable archive</li>
+                <li>✓ Slack recap sharing</li>
+              </ul>
+            </div>
+            <a href="#" class="mt-8 block rounded-xl border border-line py-3 text-center text-sm font-semibold text-ink transition-colors hover:border-ink">
+              Get started free
+            </a>
+          </div>
+
+          <!-- Pro (Highlighted) -->
+          <div class="relative flex flex-col justify-between rounded-2xl border-2 border-accent bg-surface p-8 shadow-soft">
+            <span class="absolute -top-3 left-8 rounded-full bg-accent px-3 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">
+              Most popular
+            </span>
+            <div>
+              <h3 class="font-display text-lg font-bold text-ink">Pro</h3>
+              <p class="mt-1 text-sm text-muted">For growing product &amp; ops teams.</p>
+              <div class="mt-6 flex items-baseline gap-1">
+                <span class="price-value font-display text-4xl font-extrabold text-ink" data-monthly="$19" data-yearly="$15">$19</span>
+                <span class="text-sm text-muted">/user /month</span>
+              </div>
+              <ul class="mt-6 space-y-3 text-sm text-ink">
+                <li>✓ Unlimited meetings &amp; storage</li>
+                <li>✓ Linear, Notion &amp; Jira sync</li>
+                <li>✓ Custom summary templates</li>
+                <li>✓ Priority processing speed</li>
+              </ul>
+            </div>
+            <a href="#" class="mt-8 block rounded-xl bg-accent py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-accent-dark">
+              Start 14-day free trial
+            </a>
+          </div>
+
+          <!-- Team -->
+          <div class="flex flex-col justify-between rounded-2xl border border-line bg-surface p-8 shadow-card">
+            <div>
+              <h3 class="font-display text-lg font-bold text-ink">Team</h3>
+              <p class="mt-1 text-sm text-muted">Security &amp; controls for larger orgs.</p>
+              <div class="mt-6 flex items-baseline gap-1">
+                <span class="price-value font-display text-4xl font-extrabold text-ink" data-monthly="$49" data-yearly="$39">$49</span>
+                <span class="text-sm text-muted">/user /month</span>
+              </div>
+              <ul class="mt-6 space-y-3 text-sm text-muted">
+                <li>✓ Everything in Pro</li>
+                <li>✓ SAML SSO &amp; role permissions</li>
+                <li>✓ CRM sync (HubSpot &amp; Salesforce)</li>
+                <li>✓ Dedicated onboarding support</li>
+              </ul>
+            </div>
+            <a href="#" class="mt-8 block rounded-xl border border-line py-3 text-center text-sm font-semibold text-ink transition-colors hover:border-ink">
+              Contact sales
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         9. FAQ ACCORDION
+         ====================================================== -->
+    <section id="faq" class="border-t border-line bg-surface py-20 sm:py-24">
+      <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+        <div class="text-center">
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-accent">FAQ</p>
+          <h2 class="mt-3 font-display text-3xl font-bold tracking-tight text-ink">Common questions</h2>
+        </div>
+
+        <div class="mt-10 divide-y divide-line rounded-2xl border border-line bg-paper">
+          <div class="faq-item" data-open="true">
+            <button type="button" class="faq-trigger flex w-full items-center justify-between px-6 py-5 text-left font-display text-base font-semibold text-ink">
+              <span>Is our meeting data used to train AI models?</span>
+              <span class="faq-icon ml-4 text-xl font-normal text-accent transition-transform duration-200">+</span>
+            </button>
+            <div class="faq-content">
+              <div class="overflow-hidden">
+                <p class="px-6 pb-5 text-sm leading-relaxed text-muted">
+                  Never. All audio and transcripts are encrypted in transit and at rest, and you can delete any meeting permanently with one click.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item" data-open="false">
+            <button type="button" class="faq-trigger flex w-full items-center justify-between px-6 py-5 text-left font-display text-base font-semibold text-ink">
+              <span>Which video conferencing tools are supported?</span>
+              <span class="faq-icon ml-4 text-xl font-normal text-accent transition-transform duration-200">+</span>
+            </button>
+            <div class="faq-content">
+              <div class="overflow-hidden">
+                <p class="px-6 pb-5 text-sm leading-relaxed text-muted">
+                  MeetMind works out of the box with Google Meet, Zoom, and Microsoft Teams, plus uploaded MP3/MP4 files for offline interviews.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item" data-open="false">
+            <button type="button" class="faq-trigger flex w-full items-center justify-between px-6 py-5 text-left font-display text-base font-semibold text-ink">
+              <span>Can I cancel or switch plans anytime?</span>
+              <span class="faq-icon ml-4 text-xl font-normal text-accent transition-transform duration-200">+</span>
+            </button>
+            <div class="faq-content">
+              <div class="overflow-hidden">
+                <p class="px-6 pb-5 text-sm leading-relaxed text-muted">
+                  Yes. You can upgrade, downgrade, or cancel directly from your workspace settings with no lock-in contracts.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         10. FINAL CALL TO ACTION
+         ====================================================== -->
+    <section class="py-20 sm:py-24">
+      <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div class="rounded-3xl bg-slate-900 dark:bg-slate-800 px-6 py-14 text-center text-white shadow-soft sm:px-12">
+          <h2 class="font-display text-3xl font-bold tracking-tight sm:text-4xl">
+            Bring calm back to your calendar.
+          </h2>
+          <p class="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-stone-300 sm:text-base">
+            Join 2,400+ remote teams turning everyday conversations into clear, searchable action.
+          </p>
+          <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <a href="#pricing" class="w-full rounded-xl bg-accent px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-accent-dark sm:w-auto">
+              Start free today
+            </a>
+            <a href="#features" class="w-full rounded-xl border border-white/20 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/10 sm:w-auto">
+              Explore features
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================
+       11. FOOTER
+       ====================================================== -->
+  <footer class="border-t border-line bg-surface py-12">
+    <div class="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+      <div>
+        <a href="#" class="font-display text-base font-bold text-ink">MeetMind</a>
+        <p class="mt-1 text-xs text-muted">© <span id="year">2026</span> MeetMind Inc. All rights reserved.</p>
+      </div>
+      <nav class="flex flex-wrap gap-6 text-xs font-medium text-muted" aria-label="Footer">
+        <a href="#features" class="hover:text-ink">Features</a>
+        <a href="#how-it-works" class="hover:text-ink">How it works</a>
+        <a href="#pricing" class="hover:text-ink">Pricing</a>
+        <a href="#faq" class="hover:text-ink">FAQ</a>
+        <a href="#" class="hover:text-ink">Privacy</a>
+        <a href="#" class="hover:text-ink">Terms</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- ======================================================
+       VANILLA JAVASCRIPT (Zero Dependencies)
+       ====================================================== -->
+  <script>
+    // 1. Dark / Light theme toggle (saved in localStorage)
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('meetmind-theme', isDark ? 'dark' : 'light');
+    }
+    document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+    document.getElementById('theme-toggle-mobile').addEventListener('click', toggleTheme);
+
+    // 2. Mobile navigation toggle
+    const menuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    menuBtn.addEventListener('click', () => {
+      const isOpen = mobileMenu.classList.toggle('hidden');
+      menuBtn.setAttribute('aria-expanded', String(!isOpen));
+    });
+
+    // Close mobile menu when clicking a link
+    mobileMenu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    // 2. Pricing Monthly / Yearly toggle
+    const billingBtns = document.querySelectorAll('.billing-btn');
+    const priceValues = document.querySelectorAll('.price-value');
+
+    billingBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.billing;
+        billingBtns.forEach((b) => {
+          const active = b.dataset.billing === mode;
+          b.classList.toggle('bg-ink', active);
+          b.classList.toggle('text-paper', active);
+          b.classList.toggle('text-muted', !active);
+        });
+        priceValues.forEach((el) => {
+          el.textContent = mode === 'yearly' ? el.dataset.yearly : el.dataset.monthly;
+        });
+      });
+    });
+
+    // 3. FAQ accordion
+    document.querySelectorAll('.faq-trigger').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const item = trigger.closest('.faq-item');
+        const isOpen = item.dataset.open === 'true';
+        item.dataset.open = String(!isOpen);
+      });
+    });
+
+    // 4. Current year in footer
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
